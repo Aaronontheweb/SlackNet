@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Nuke.Common;
 using Nuke.Common.CI;
@@ -22,6 +23,14 @@ class Build : NukeBuild
 
     [Solution] readonly Solution Solution = null!;
     [GitVersion(Framework = "net9.0")] readonly GitVersion GitVersion = null!;
+
+    /// <summary>
+    /// Version override — typically set from GITHUB_REF_NAME in CI.
+    /// Falls back to GitVersion when not set.
+    /// </summary>
+    [Parameter] readonly string? PackageVersion = Environment.GetEnvironmentVariable("PackageVersion");
+
+    string EffectiveVersion => PackageVersion ?? GitVersion.FullSemVer;
 
     AbsolutePath OutputDirectory => RootDirectory / "output";
 
@@ -48,7 +57,7 @@ class Build : NukeBuild
             DotNetBuild(s => s
                 .SetProjectFile(Solution)
                 .SetConfiguration(Configuration)
-                .SetVersion(GitVersion.FullSemVer)
+                .SetVersion(EffectiveVersion)
                 .EnableNoRestore());
         });
 
@@ -82,20 +91,15 @@ class Build : NukeBuild
             DotNetPack(s => s
                 .SetProject(Solution)
                 .SetConfiguration(Configuration)
-                .SetVersion(GitVersion.FullSemVer)
+                .SetVersion(EffectiveVersion)
                 .SetOutputDirectory(OutputDirectory)
                 .EnableNoRestore()
                 .EnableNoBuild());
         });
 
-    static readonly string[] ExpectedPackages =
+    static readonly HashSet<string> ExpectedPackages =
         [
             "SlackNet",
-            "SlackNet.AspNetCore",
-            "SlackNet.Autofac",
-            "SlackNet.AzureFunctions",
-            "SlackNet.Bot",
-            "SlackNet.Extensions.DependencyInjection",
-            "SlackNet.SimpleInjector"
+            "SlackNet.Extensions.DependencyInjection"
         ];
 }

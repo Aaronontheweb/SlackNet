@@ -1,17 +1,19 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>netstandard2.0</TargetFramework>
-    <Authors>Simon Oxtoby</Authors>
+    <PackageId>Aaron.SlackNet.Bot</PackageId>
+    <Authors>Aaron Stannard</Authors>
     <Description>Easy-to-use API for writing Slack bots</Description>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
-    <PackageProjectUrl>https://github.com/soxtoby/SlackNet</PackageProjectUrl>
-    <RepositoryUrl>https://github.com/soxtoby/SlackNet.git</RepositoryUrl>
+    <PackageProjectUrl>https://github.com/Aaronontheweb/SlackNet</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/Aaronontheweb/SlackNet.git</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageTags>Slack API RTM Bot</PackageTags>
     <EnableNETAnalyzers>true</EnableNETAnalyzers>
     <NoWarn>1591</NoWarn>
     <LangVersion>12</LangVersion>
+    <IsPackable>false</IsPackable>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|AnyCPU'">

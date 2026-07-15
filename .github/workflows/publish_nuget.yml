@@ -1,0 +1,63 @@
+name: Publish NuGet
+
+on:
+  push:
+    # Fire on ALL tag pushes so the format guard (below) catches mistakes
+    # like `v0.1.0-alpha` loudly instead of silently no-op-ing.
+    tags:
+      - '*'
+
+permissions:
+  contents: write
+  id-token: write   # Required for NuGet trusted publishing (OIDC token exchange).
+
+jobs:
+  publish-nuget:
+    name: publish-nuget
+    runs-on: ubuntu-latest
+    environment: nuget   # Must match the environment named in the nuget.org Trusted Publisher policy.
+
+    steps:
+      - name: "Assert tag is a bare version number"
+        shell: bash
+        run: |
+          # Convention: tags are SemVer version numbers WITHOUT a leading 'v'.
+          # E.g., `0.18.0`, NOT `v0.18.0`. The tag is the package version verbatim.
+          TAG="${GITHUB_REF_NAME}"
+          if [[ "$TAG" == v* ]]; then
+            echo "::error::Tag '$TAG' starts with 'v'. Tags must be bare SemVer version numbers (e.g., '0.18.0'), not 'v0.18.0'."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: "Setup .NET"
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '9.0.x'
+
+      - name: "Build and pack"
+        run: ./build.sh Pack --Configuration Release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PackageVersion: ${{ github.ref_name }}
+
+      - name: "Publish to NuGet"
+        run: dotnet nuget push output/*.nupkg --skip-duplicate
+
+      - name: "Create GitHub release"
+        uses: softprops/action-gh-release@v2
+        with:
+          name: "SlackNet ${{ github.ref_name }}"
+          tag_name: ${{ github.ref_name }}
+          body: |
+            Changes since last release:
+            https://github.com/Aaronontheweb/SlackNet/compare/${{ github.ref_name }}
+          files: |
+            output/*.nupkg
+          draft: false
+          prerelease: ${{ contains(github.ref_name, '-') }}
+        env:
+          GITHUB_TOKEN: ${{ github.token }}

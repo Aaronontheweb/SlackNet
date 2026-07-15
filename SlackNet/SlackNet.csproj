@@ -1,14 +1,15 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFrameworks>netstandard2.0;net8.0</TargetFrameworks>
-    <Authors>Simon Oxtoby</Authors>
-    <Description>A comprehensive Slack API client for .NET</Description>
+    <PackageId>Aaron.SlackNet</PackageId>
+    <Authors>Aaron Stannard</Authors>
+    <Description>A comprehensive Slack API client for .NET — fork with table block support</Description>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
-    <PackageProjectUrl>https://github.com/soxtoby/SlackNet</PackageProjectUrl>
-    <RepositoryUrl>https://github.com/soxtoby/SlackNet.git</RepositoryUrl>
+    <PackageProjectUrl>https://github.com/Aaronontheweb/SlackNet</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/Aaronontheweb/SlackNet.git</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
-    <PackageTags>Slack API RTM Events</PackageTags>
+    <PackageTags>Slack API RTM Events TableBlock</PackageTags>
     <EnableNETAnalyzers>true</EnableNETAnalyzers>
     <NoWarn>0618;1591;1701;1702;1812</NoWarn>
     <LangVersion>13</LangVersion>
